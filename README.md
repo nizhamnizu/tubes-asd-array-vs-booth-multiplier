@@ -1,0 +1,11 @@
+Tugas Besar **ACK3DAB3 - Aplikasi Sistem Digital** (S1 Teknik Komputer, Telkom University).
+- `src/` — Kode RTL modul inti (100% portabel tanpa kode vendor/pin)
+- `tb/` — *Self-checking testbench*, *golden model* Python, dan gelombang `.vcd`
+- `fpga/` — *Top-level wrapper* DESim/board, *pin/timing constraints*, dan video demo
+- `librelane/` — Konfigurasi `config.json` dan hasil *run* RTL-to-GDSII terbaru
+- `docs/` — Laporan akhir, slide presentasi, dan tabel perbandingan FPGA vs. ASIC
+- **Input:** `clk`, `rst_n`, `start`, `a_in[7:0]` (*signed*), `b_in[7:0]` (*signed*)
+- **Output:** `product_out[15:0]` (*signed*), `done`, `cycle_cnt[3:0]`
+- `feat/rtl-cores` — Nizham (RTL Designer: `array_mult_core.sv` & `booth_mult_core.sv`)
+- `feat/verification` — Dimas (Verification: `golden_model.py` & `tb_mult.sv`)
+- `feat/fpga-librelane` — Meidianto (FPGA Wrapper & LibreLane RTL-to-GDSII)
