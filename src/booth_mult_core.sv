@@ -71,7 +71,7 @@ module booth_mult_core (
                     iter_cnt  <= iter_cnt + 2'd1;
                     cycle_cnt <= cycle_cnt + 4'd1;
                     if (iter_cnt == 2'd3) begin
-                        product_out <= signed'({a_next[9:1], acc[8:2]});
+                        product_out <= signed'({a_next[9:0], acc[8:3]});
                     end
                 end
                 DONE: ;
