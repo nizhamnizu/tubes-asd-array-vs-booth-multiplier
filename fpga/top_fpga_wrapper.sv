@@ -12,37 +12,65 @@ module top_fpga_wrapper (
     output logic [9:0] LEDR
 );
 
-    logic signed [7:0] a_in;
-    logic signed [7:0] b_in;
+    logic signed [7:0] a_in, b_in;
+    logic start, rst_n;
 
-    logic start;
-    logic rst_n;
+    logic signed [15:0] array_product;
+    logic signed [15:0] booth_product;
+
+    logic array_done, booth_done;
+    logic [3:0] array_cycle, booth_cycle;
 
     logic signed [15:0] product_out;
     logic done;
     logic [3:0] cycle_cnt;
 
-    // Mapping input switch
+    // Input operand
     assign a_in = SW[7:0];
     assign b_in = SW[15:8];
 
-    // Mapping tombol aktif LOW
+    // Tombol aktif LOW
     assign start = ~KEY[0];
     assign rst_n = KEY[1];
 
-    // Instansiasi multiplier
-    dummy_mult_core u_mult (
+    // Array Multiplier
+    array_mult_core u_array (
         .clk         (CLOCK_50),
         .rst_n       (rst_n),
         .start       (start),
         .a_in        (a_in),
         .b_in        (b_in),
-        .product_out (product_out),
-        .done        (done),
-        .cycle_cnt   (cycle_cnt)
+        .product_out (array_product),
+        .done        (array_done),
+        .cycle_cnt   (array_cycle)
     );
 
-    // Output seven segment dan LED
+    // Booth Multiplier
+    booth_mult_core u_booth (
+        .clk         (CLOCK_50),
+        .rst_n       (rst_n),
+        .start       (start),
+        .a_in        (a_in),
+        .b_in        (b_in),
+        .product_out (booth_product),
+        .done        (booth_done),
+        .cycle_cnt   (booth_cycle)
+    );
+
+    // SW[17]: 0 = Array, 1 = Booth
+    always_comb begin
+        if (SW[17] == 1'b0) begin
+            product_out = array_product;
+            done        = array_done;
+            cycle_cnt   = array_cycle;
+        end else begin
+            product_out = booth_product;
+            done        = booth_done;
+            cycle_cnt   = booth_cycle;
+        end
+    end
+
+    // Seven segment dan LED
     always_comb begin
         HEX0 = hex_decoder(product_out[3:0]);
         HEX1 = hex_decoder(product_out[7:4]);
@@ -52,9 +80,10 @@ module top_fpga_wrapper (
         LEDR = '0;
         LEDR[0] = done;
         LEDR[4:1] = cycle_cnt;
+        LEDR[5] = SW[17];
     end
 
-    // Decoder hexadecimal active LOW
+    // Seven segment decoder active LOW
     function automatic logic [6:0] hex_decoder(
         input logic [3:0] value
     );

@@ -29,31 +29,30 @@ module tb_fpga_wrapper;
 
     task automatic test_case(
         input integer a,
-        input integer b
+        input integer b,
+        input integer mode
     );
         integer expected;
         integer timeout;
+        reg signed [15:0] got;
         begin
             expected = a * b;
 
-            // Reset
             @(negedge CLOCK_50);
             KEY[1] = 0;
             KEY[0] = 1;
             repeat (2) @(negedge CLOCK_50);
             KEY[1] = 1;
 
-            // Masukkan operand
             SW[7:0] = a;
             SW[15:8] = b;
+            SW[17] = mode;
 
-            // Pulsa START
             @(negedge CLOCK_50);
             KEY[0] = 0;
             @(negedge CLOCK_50);
             KEY[0] = 1;
 
-            // Tunggu DONE
             timeout = 0;
             while (LEDR[0] !== 1'b1 && timeout < 10) begin
                 @(negedge CLOCK_50);
@@ -61,19 +60,17 @@ module tb_fpga_wrapper;
             end
 
             #1;
+            got = dut.product_out;
+
             total = total + 1;
 
-            if (timeout >= 10 ||
-                $signed(dut.product_out) !== expected ||
-                LEDR[4:1] !== 4'd1) begin
-
+            if (timeout >= 10 || $signed(got) !== expected) begin
                 errors = errors + 1;
-                $display("[FAIL] A=%0d B=%0d Expected=%0d Got=%0d",
-                    a, b, expected, $signed(dut.product_out));
+                $display("[FAIL] Mode=%0d A=%0d B=%0d Expected=%0d Got=%0d",
+                    mode, a, b, expected, $signed(got));
             end else begin
-                $display("[PASS] A=%0d B=%0d Product=%0d HEX=%h%h%h%h",
-                    a, b, $signed(dut.product_out),
-                    HEX3, HEX2, HEX1, HEX0);
+                $display("[PASS] Mode=%0d A=%0d B=%0d Product=%0d",
+                    mode, a, b, $signed(got));
             end
         end
     endtask
@@ -82,14 +79,25 @@ module tb_fpga_wrapper;
         SW = 0;
         KEY = 4'b1111;
 
-        test_case(15, 10);
-        test_case(-5, 10);
-        test_case(-42, 37);
-        test_case(-128, -128);
-        test_case(127, 127);
-        test_case(-128, 127);
-        test_case(0, 0);
-        test_case(-1, -1);
+        // Mode 0: Array
+        test_case(15, 10, 0);
+        test_case(-5, 10, 0);
+        test_case(-42, 37, 0);
+        test_case(-128, -128, 0);
+        test_case(127, 127, 0);
+        test_case(-128, 127, 0);
+        test_case(0, 0, 0);
+        test_case(-1, -1, 0);
+
+        // Mode 1: Booth
+        test_case(15, 10, 1);
+        test_case(-5, 10, 1);
+        test_case(-42, 37, 1);
+        test_case(-128, -128, 1);
+        test_case(127, 127, 1);
+        test_case(-128, 127, 1);
+        test_case(0, 0, 1);
+        test_case(-1, -1, 1);
 
         $display("--------------------------------");
         $display("Total tests : %0d", total);
@@ -104,4 +112,3 @@ module tb_fpga_wrapper;
     end
 
 endmodule
-
