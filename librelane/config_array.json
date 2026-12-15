@@ -1,0 +1,11 @@
+
+{
+  "DESIGN_NAME": "array_mult_core",
+  "VERILOG_FILES": [
+    "dir::../src/array_mult_core.sv"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 20.0,
+  "PDK": "sky130A",
+  "STD_CELL_LIBRARY": "sky130_fd_sc_hd"
+}

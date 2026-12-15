@@ -4,3 +4,17 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+librelane/runs/
+
+# Quartus generated files
+db/
+incremental_db/
+output_files/
+simulation/
+work/
+*.qws
+*.rpt
+*.summary
+*.jdi
+c5_pin_model_dump.txt
+transcript
